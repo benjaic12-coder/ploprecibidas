@@ -19,7 +19,7 @@ export function plopcitoHelp(text:string,products:Product[]){
  if(/produccion|cuanto tarda|demora/.test(q))condition('Tiempos de producción');
  if(/retir|direccion|domicilio|horario|donde/.test(q))condition('Retiro');
  if(/envio|envian|uber|otra localidad/.test(q)){condition('Envíos a Santiago del Estero y La Banda');condition('Envíos a otras localidades');}
- if(/cancel|reintegr|devolucion/.test(q)){condition('Cancelación del pedido');add('Si el diseño todavía está en proceso, consultá con el equipo para que revise tu caso.');}
+ if(/cancel|reintegr|devolu|devuelv|reembols/.test(q))condition('Cancelación del pedido');
  if(/cambi.*fecha|reprogram/.test(q))condition('Cambio de fecha');
  else if(/fecha|entrega|urgente/.test(q))add('Consultá la disponibilidad en el selector de fecha. Para retirar en menos de 7 días, hablá con el equipo por WhatsApp o Telegram después de consultar el calendario. La reserva se confirma cuando Plop confirma el pedido y verifica la seña.');
  if(/pago|sena|transfer|comprobante/.test(q))add('La seña es del 50%. Primero registrá la solicitud en la web. El equipo confirma disponibilidad y podés consultar los datos de pago vigentes y subir el comprobante desde el seguimiento privado. Enviar un comprobante no confirma el pago; Plop debe verificarlo. No transfieras antes de coordinar.');

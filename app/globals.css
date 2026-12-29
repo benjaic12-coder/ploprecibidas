@@ -355,6 +355,37 @@ body:has(.plop-home) :is(.product-image,.personalize-photo,.cart-item)>img[src*=
 .date-capacity-available svg{flex-shrink:0}
 .date-capacity-urgent{display:block}
 .date-capacity-urgent div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+
+.checkout-review>summary,.checkout-process>summary{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ min-height:44px;
+ font-size:16px;
+ font-weight:700;
+}
+.checkout-review>summary>span{flex:1}
+.checkout-review>summary strong{white-space:nowrap}
+.checkout-review>summary svg,.checkout-process>summary svg{flex:none}
+.checkout-review[open]>summary svg,.checkout-process[open]>summary svg{transform:rotate(180deg)}
+.checkout-review .checkout-review-note{margin:8px 0 12px}
+.checkout-actions{grid-column:1/-1;display:grid;gap:4px}
+.checkout-actions>p{color:var(--ink);font-size:13px;text-align:center}
+.checkout-actions>.text-button{min-height:44px}
+@media(max-width:740px){
+ .checkout-aside{padding:12px 14px}
+ .checkout-actions{
+  position:sticky;
+  bottom:-22px;
+  z-index:4;
+  padding:8px 0 calc(4px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);
+  box-shadow:0 -8px 12px var(--cream);
+  background:var(--cream);
+ }
+ .checkout-fields :is(input,button,a){scroll-margin-block:54px 140px}
+}
+.checkout-form summary::-webkit-details-marker{display:none}
 @media(max-width:420px){
  .cart-item-actions{flex-wrap:wrap}
  .floating-cart{gap:6px}

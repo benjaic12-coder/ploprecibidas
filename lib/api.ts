@@ -1,5 +1,6 @@
 'use client';
 import {readBrowserValue,writeBrowserValue,removeBrowserValue} from './browser-storage.ts';
+import {withRequestTimeout} from './request-timeout.ts';
 type Session={access_token:string;refresh_token:string;expires_at?:number;expires_in?:number;user?:{email?:string}};
 const key=(admin:boolean)=>admin?'plop-admin-session':'plop-customer-session';
 let adminRevision=0;
@@ -22,9 +23,10 @@ async function jsonRequest(path:string,options:RequestInit={}){
  const readOnly=['GET','HEAD'].includes(options.method||'GET');
  for(let attempt=0;;attempt++){
   try{
-   let response:Response;
-   try{response=await fetch('/api'+path,{...options,signal:options.signal||AbortSignal.timeout(readOnly?15000:28000)});}catch{throw new ApiError('No pudimos conectar. Revisá tu conexión e intentá nuevamente.',0);}
-   const data=await response.json().catch(()=>null) as any;
+   const {response,data}=await withRequestTimeout(readOnly?15000:28000,async signal=>{
+    const response=await fetch('/api'+path,{...options,signal});
+    return {response,data:await response.json().catch(()=>null) as any};
+   },options.signal??undefined).catch(()=>{throw new ApiError('No pudimos conectar. Revisá tu conexión e intentá nuevamente.',0);});
    if(!response.ok)throw new ApiError(data?.error||'No pudimos completar la operación. Intentá nuevamente.',response.status);
    if(!data)throw new ApiError('La respuesta no pudo leerse. Intentá nuevamente.',502);
    return data;

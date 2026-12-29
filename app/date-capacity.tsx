@@ -2,32 +2,22 @@
 import {useEffect,useState} from 'react';
 import {CircleCheck,MessageCircle,Send} from 'lucide-react';
 import {earliestDate,MIN_ORDER_LEAD_DAYS} from '@/lib/catalog';
-
-type Capacity = 'available'|'full'|'blocked';
-type State = Capacity|'empty'|'urgent'|'too-soon'|'loading'|'error';
+import {checkDateCapacity,type DateCapacity as Capacity,type DateCapacityState} from '@/lib/date-capacity';
 
 function displayDate(date:string){return date.split('-').reverse().join('/');}
-
-async function checkDate(date:string,signal:AbortSignal):Promise<Capacity>{
- const response=await fetch('/api/availability?date='+encodeURIComponent(date),{cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(10000)])});
- if(!response.ok)throw Error('No pudimos comprobar el cupo.');
- const result=await response.json() as {requiresApproval?:boolean;blocked?:boolean};
- if(typeof result.requiresApproval!=='boolean')throw Error('No pudimos leer el cupo.');
- return result.blocked?'blocked':result.requiresApproval?'full':'available';
-}
 
 async function findNextDate(date:string,minimum:string,signal:AbortSignal){
  const candidate=new Date((date<minimum?minimum:date)+'T12:00:00Z');
  if(date>=minimum)candidate.setUTCDate(candidate.getUTCDate()+1);
  for(let offset=0;offset<7;offset++){
   const next=candidate.toISOString().slice(0,10);
-  if(await checkDate(next,signal)==='available')return next;
+  if(await checkDateCapacity(next,signal)==='available')return next;
   candidate.setUTCDate(candidate.getUTCDate()+1);
  }
  return '';
 }
 
-export default function DateCapacity({date,leadDays=7,onSelectDate,onState}:{date:string;leadDays?:number;onSelectDate?:(date:string)=>void;onState?:(value:{date:string;state:string})=>void}){
+export default function DateCapacity({date,leadDays=7,onSelectDate,onState}:{date:string;leadDays?:number;onSelectDate?:(date:string)=>void;onState?:(value:{date:string;state:DateCapacityState})=>void}){
  const [retry,setRetry]=useState(0);
  const [result,setResult]=useState<{key:string;state:Capacity|'error'}|null>(null);
  const [alternative,setAlternative]=useState<{key:string;date:string}|null>(null);
@@ -37,13 +27,13 @@ export default function DateCapacity({date,leadDays=7,onSelectDate,onState}:{dat
  const urgent=!!date&&date<minimum;
  const key=date+'|'+retry;
  const checked=result?.key===key?result.state:'loading';
- const state:State=!date?'empty':tooSoon?'too-soon':urgent&&(checked==='available'||checked==='full')?'urgent':checked;
+ const state:DateCapacityState=!date?'empty':tooSoon?'too-soon':urgent&&(checked==='available'||checked==='full')?'urgent':checked;
  const shouldFindNext=!!onSelectDate&&['too-soon','urgent','full','blocked'].includes(state);
 
  useEffect(()=>{
   if(!date||tooSoon)return;
   const controller=new AbortController();
-  checkDate(date,controller.signal).then(state=>{
+  checkDateCapacity(date,controller.signal).then(state=>{
    if(!controller.signal.aborted)setResult({key,state});
   }).catch(()=>{
    if(!controller.signal.aborted)setResult({key,state:'error'});
